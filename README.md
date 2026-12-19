@@ -6,7 +6,7 @@
 
 ## About Hosting Langfuse 4
 
-- **The full v4 stack, pinned.** Langfuse web and worker 4.99.0, ClickHouse 26.3 LTS, Postgres 17 and Redis 8, all on Railway's private network. Nothing but the web UI has a public address.
+- **The full v4 stack, pinned.** Langfuse web and worker 4.101.0, ClickHouse 26.3 LTS, Postgres 17 and Redis 8, all on Railway's private network. Nothing but the web UI has a public address.
 - **Traces in a Railway bucket.** Raw events, media attached to traces and batch exports go to the bundled bucket instead of a MinIO container, so there is no storage service to size or back up.
 - **API keys on first boot.** The first boot creates your admin user, an organization, a project and its public and secret keys. Copy the keys from the Variables tab into your app, no clicking through the UI first.
 - **Closed by default.** Public sign-up is off: only the admin created on first boot can log in until you invite others.
@@ -54,6 +54,8 @@ Langfuse v4 ingests over OpenTelemetry: use the Python SDK v3 or later, the JS/T
 **Custom domain.** Add it in the Langfuse service's Settings → Networking, then set `NEXTAUTH_URL` to `https://your.domain`. The worker reads the same value.
 
 **Upgrading.** Change the image tag of both the Langfuse and Worker services to the same new version and redeploy. Keep `SALT` and `ENCRYPTION_KEY` as they are: changing them invalidates API keys and stored LLM credentials.
+
+**Update to 4.101.0 or later.** Langfuse 4.101.0 patches a critical Node.js flaw (CVE-2026-143945) that anyone who can reach your domain can trigger without signing in. Railway doesn't offer this update by itself, so change both image tags by hand. If you deployed before 18 November 2026, first set `NODE_OPTIONS` on the Langfuse service to `--max-old-space-size=1024`: current versions can't start with the older 512 MB value.
 
 **ClickHouse 26.3 LTS.** Deploys from before December 2026 run ClickHouse 25.12, which is end-of-life and has CVE-2026-116366 (remote code execution without a login; here ClickHouse is reachable only on the private network). The ClickHouse service builds from this repo, so Railway offers it as an update: accept it and redeploy. It opens existing data as is, but a 26.3 server can't be taken back to 25.12 afterwards.
 
